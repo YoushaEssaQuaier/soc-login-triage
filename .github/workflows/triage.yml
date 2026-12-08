@@ -1,0 +1,28 @@
+name: Run SOC Log Triage
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  triage-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run triage tool on sample logs
+        run: python soc_triage.py --input sample_logs.csv --threshold 3 --window 300 --output report.json --log-file run.log
+
+      - name: Verify report generated
+        run: cat report.json
